@@ -1,0 +1,64 @@
+-- Create Books table
+CREATE TABLE Books (
+    book_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    author TEXT NOT NULL,
+    genre TEXT,
+    available_copies INTEGER DEFAULT 1
+);
+
+-- Create Members table
+CREATE TABLE Members (
+    member_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    email TEXT UNIQUE,
+    phone TEXT
+);
+
+-- Create Borrowing table
+CREATE TABLE Borrowing (
+    borrow_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    book_id INTEGER,
+    member_id INTEGER,
+    borrow_date DATE,
+    return_date DATE,
+    FOREIGN KEY (book_id) REFERENCES Books(book_id),
+    FOREIGN KEY (member_id) REFERENCES Members(member_id)
+);
+
+-- Insert sample books
+INSERT INTO Books (title, author, genre, available_copies) VALUES
+('The Great Gatsby', 'F. Scott Fitzgerald', 'Fiction', 3),
+('To Kill a Mockingbird', 'Harper Lee', 'Fiction', 2),
+('1984', 'George Orwell', 'Dystopian', 4),
+('A Brief History of Time', 'Stephen Hawking', 'Science', 1);
+
+-- Insert sample members
+INSERT INTO Members (name, email, phone) VALUES
+('Alice Johnson', 'alice@example.com', '1234567890'),
+('Bob Smith', 'bob@example.com', '0987654321'),
+('Charlie Brown', 'charlie@example.com', '5551234567');
+
+-- Insert sample borrowing records
+INSERT INTO Borrowing (book_id, member_id, borrow_date, return_date) VALUES
+(1, 1, '2025-08-01', NULL),
+(2, 2, '2025-08-03', '2025-08-08'),
+(3, 3, '2025-08-05', NULL);
+
+-- Example Query 1: List all borrowed books
+SELECT b.title, m.name, br.borrow_date, br.return_date
+FROM Borrowing br
+JOIN Books b ON br.book_id = b.book_id
+JOIN Members m ON br.member_id = m.member_id
+WHERE br.return_date IS NULL;
+
+-- Example Query 2: Count books by genre
+SELECT genre, COUNT(*) AS total_books
+FROM Books
+GROUP BY genre;
+
+-- Example Query 3: List books borrowed by a specific member
+SELECT b.title, br.borrow_date, br.return_date
+FROM Borrowing br
+JOIN Books b ON br.book_id = b.book_id
+WHERE br.member_id = 1;
